@@ -117,6 +117,26 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:18px 
   .sidebar{display:none;}
   .stats-bar{grid-template-columns:1fr 1fr;}
 }
+/* RESOURCES TABLE */
+.res-section{margin-bottom:28px;}
+.res-section-title{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.res-table{width:100%;border-collapse:collapse;font-size:13px;}
+.res-table thead tr{background:var(--bg3);}
+.res-table th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+.res-table td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.res-table tr:last-child td{border-bottom:none;}
+.res-table tr:hover td{background:var(--bg3);}
+.res-badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500;}
+.badge-must{background:#1a1040;color:#a78bfa;border:1px solid #4c1d95;}
+.badge-ref{background:#0d2e1a;color:#6ee7b7;border:1px solid #065f46;}
+.badge-ap{background:#2d1a00;color:#fbbf24;border:1px solid #78350f;}
+.badge-free{background:#0f1f2e;color:#60a5fa;border:1px solid #1e3a5f;}
+.res-tip{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius);padding:14px 18px;font-size:13px;color:var(--muted);margin-top:20px;line-height:1.7;}
+.res-tip b{color:var(--text);}
+.res-filter-bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.res-filter{padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--muted);transition:all .2s;}
+.res-filter.active,.res-filter:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+
 </style>
 </head>
 <body>
@@ -157,6 +177,10 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:18px 
     <div class="nav-item" onclick="showSection('overview')">
       <div class="nav-icon" style="background:#1e2235;">📊</div>
       Progress Overview
+    </div>
+    <div class="nav-item" onclick="showSection('resources')">
+      <div class="nav-icon" style="background:#1e2235;">📚</div>
+      Resources
     </div>
   </nav>
   <main class="content" id="mainContent"></main>
@@ -684,6 +708,112 @@ function showSection(section){
         <div style="margin-top:10px;background:var(--border);border-radius:6px;padding:6px 12px;font-size:11px;color:var(--muted);text-align:center">Not yet unlocked</div>
       </div>`).join('')}
     </div>`;
+  } else if(section==='resources'){
+    const RESOURCES = [
+      { subject:"History", icon:"🏛️", color:"#ff7b54", books:[
+        { book:"Ancient India", author:"R.S. Sharma", type:"must", note:"Old NCERT — best for Ancient" },
+        { book:"History of Medieval India", author:"Satish Chandra", type:"must", note:"Old NCERT — Medieval standard" },
+        { book:"A Brief History of Modern India", author:"Spectrum Publications", type:"must", note:"Best for Modern India" },
+        { book:"India's Struggle for Independence", author:"Bipan Chandra", type:"ref", note:"Deep reading for Modern" },
+        { book:"Tamil Nadu Board Class 11 History", author:"TN State Board", type:"free", note:"Free online — very crisp" },
+        { book:"Andhrula Charitra", author:"Dr. B.S.L. Hanumantha Rao", type:"ap", note:"Telugu medium — AP History" },
+        { book:"AP History & Culture", author:"Saeed", type:"ap", note:"Telugu medium — AP History" },
+      ]},
+      { subject:"Polity & Governance", icon:"⚖️", color:"#6c63ff", books:[
+        { book:"Indian Polity", author:"M. Laxmikanth", type:"must", note:"Non-negotiable — read 3 times" },
+        { book:"Introduction to the Constitution of India", author:"D.D. Basu", type:"ref", note:"For deeper Mains preparation" },
+        { book:"NCERT Class 9–12 Political Science", author:"NCERT", type:"free", note:"Free — foundation building" },
+        { book:"Bharata Rajyangam — Rajakiya Vyavastha", author:"Sunkara Ramadevi", type:"ap", note:"Telugu medium — AP Polity facts" },
+      ]},
+      { subject:"Economy", icon:"📈", color:"#00c9a7", books:[
+        { book:"Indian Economy Key Concepts", author:"Sankarganesh Karuppiah", type:"must", note:"Best for beginners" },
+        { book:"Indian Economy", author:"Ramesh Singh", type:"ref", note:"Comprehensive, for Mains depth" },
+        { book:"NCERT Class 9–12 Economics", author:"NCERT", type:"free", note:"Free — must read" },
+        { book:"AP Economy", author:"I.S.N. Raju (Kolabaneni Publications)", type:"ap", note:"Telugu medium — AP Economy" },
+        { book:"AP Socio-Economic Survey", author:"AP Government (Official)", type:"free", note:"Free on AP govt website" },
+      ]},
+      { subject:"Geography", icon:"🌏", color:"#38bdf8", books:[
+        { book:"NCERT Class 6–12 Geography", author:"NCERT", type:"must", note:"Backbone — read all chapters" },
+        { book:"Oxford Physical & Human Geography", author:"G.C. Leong", type:"ref", note:"World Geography in depth" },
+        { book:"Geography of India", author:"Majid Husain", type:"ref", note:"Indian Geography advanced" },
+        { book:"Orient Black Swan School Atlas", author:"Orient Black Swan", type:"must", note:"Keep alongside while studying" },
+        { book:"AP Geography", author:"Vijeta Competitions", type:"ap", note:"English medium — AP specific" },
+        { book:"Geography — World, India & AP", author:"ADV Ramanaraju", type:"ap", note:"Telugu medium — skip World section" },
+      ]},
+      { subject:"General Science", icon:"🔬", color:"#e879f9", books:[
+        { book:"NCERT Class 8–10 Science", author:"NCERT", type:"must", note:"Physics, Chemistry, Biology basics" },
+        { book:"NCERT Class 11–12 Science", author:"NCERT", type:"ref", note:"Selective chapters per topic" },
+        { book:"General Science for APPSC & TSPSC", author:"Gona Ganna Reddy", type:"ap", note:"Telugu medium — has mind maps" },
+        { book:"PIB / ISRO / DRDO official websites", author:"Government of India", type:"free", note:"Free — Science & Tech current" },
+      ]},
+      { subject:"Mental Ability", icon:"🧠", color:"#f59e0b", books:[
+        { book:"Quantitative Aptitude", author:"R.S. Aggarwal", type:"must", note:"Standard book for Arithmetic" },
+        { book:"Verbal & Non-Verbal Reasoning", author:"R.S. Aggarwal", type:"must", note:"Covers all reasoning types" },
+        { book:"Analytical Reasoning", author:"M.K. Pandey", type:"ref", note:"Non-verbal in depth" },
+        { book:"Fast Track Objective Arithmetic", author:"Arihant Publications", type:"ref", note:"Quick revision shortcuts" },
+      ]},
+      { subject:"Current Affairs", icon:"📰", color:"#34d399", books:[
+        { book:"The Hindu / New Indian Express", author:"Daily Newspaper", type:"must", note:"Read daily — 30 min morning" },
+        { book:"Eenadu / Sakshi", author:"Telugu Daily", type:"must", note:"For AP current affairs" },
+        { book:"Vision IAS Monthly Magazine", author:"Vision IAS", type:"ref", note:"English — monthly compilation" },
+        { book:"India Year Book", author:"Ministry of I&B, Govt of India", type:"ref", note:"Static current affairs facts" },
+      ]},
+      { subject:"AP-Specific Topics", icon:"🏗️", color:"#fb923c", books:[
+        { book:"AP Reorganisation Act 2014", author:"Government of India (Official)", type:"free", note:"Free — official document" },
+        { book:"AP Bifurcation", author:"Kodali Bhavani Sankar", type:"ap", note:"Telugu — AP division history" },
+        { book:"Disaster Management", author:"Nipuna Publications", type:"ap", note:"Telugu medium" },
+        { book:"AP Government Website (schemes)", author:"ap.gov.in", type:"free", note:"Free — Jagananna schemes detail" },
+      ]},
+      { subject:"All-in-One APPSC Books", icon:"📦", color:"#a78bfa", books:[
+        { book:"APPSC General Studies & Mental Ability 2026", author:"Vijeta Competitions", type:"must", note:"15 previous papers included" },
+        { book:"Group 2 Special Bit Bank 2026", author:"Netha Publications", type:"ref", note:"Subject-wise MCQs" },
+        { book:"Group 2 Mains Paper I & II — 5000 Bits", author:"RRR Publications", type:"ref", note:"PYQs from 1984–2024" },
+        { book:"Lucent's General Knowledge", author:"Lucent Publications", type:"ref", note:"Quick GK reference" },
+      ]},
+    ];
+
+    const typeLabel = { must:"Must Read", ref:"Reference", ap:"AP Specific", free:"Free / Online" };
+    const typeClass = { must:"badge-must", ref:"badge-ref", ap:"badge-ap", free:"badge-free" };
+
+    let html = `<div class="subject-title" style="margin-bottom:6px">📚 Resources & Book List</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:20px">Complete subject-wise book list for APPSC Group 2 preparation</div>
+    <div class="res-filter-bar">
+      <div class="res-filter active" onclick="filterRes('all',this)">All Books</div>
+      <div class="res-filter" onclick="filterRes('must',this)"><span style="color:#a78bfa">●</span> Must Read</div>
+      <div class="res-filter" onclick="filterRes('ref',this)"><span style="color:#6ee7b7">●</span> Reference</div>
+      <div class="res-filter" onclick="filterRes('ap',this)"><span style="color:#fbbf24">●</span> AP Specific</div>
+      <div class="res-filter" onclick="filterRes('free',this)"><span style="color:#60a5fa">●</span> Free / Online</div>
+    </div>`;
+
+    RESOURCES.forEach(r => {
+      html += `<div class="res-section" data-section="${r.subject}">
+        <div class="res-section-title"><span>${r.icon}</span><span style="color:${r.color}">${r.subject}</span></div>
+        <table class="res-table">
+          <thead><tr>
+            <th style="width:30%">Book Name</th>
+            <th style="width:25%">Author / Publisher</th>
+            <th style="width:12%">Type</th>
+            <th>Notes</th>
+          </tr></thead>
+          <tbody>
+            ${r.books.map(b=>`<tr class="res-row" data-type="${b.type}">
+              <td style="font-weight:500;color:var(--text)">${b.book}</td>
+              <td style="color:var(--muted)">${b.author}</td>
+              <td><span class="res-badge ${typeClass[b.type]}">${typeLabel[b.type]}</span></td>
+              <td style="color:var(--muted);font-size:12px">${b.note}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    });
+
+    html += `<div class="res-tip">
+      <b>💡 Pro Tip:</b> Don't buy everything at once. Start with just 5 books: <b>Laxmikanth</b> (Polity), <b>Spectrum</b> (Modern History), <b>R.S. Aggarwal</b> (Reasoning), <b>Sankarganesh</b> (Economy), and <b>NCERT Geography set</b>. Add Telugu medium AP-specific books after completing the basics — those are crucial for Mains.<br><br>
+      <b>🔁 Strategy:</b> Read one book per subject 3 times rather than reading 3 books once. Depth always beats breadth.
+    </div>`;
+
+    mc.innerHTML = html;
+
   } else if(section==='overview'){
     const content=document.createElement('div');
     content.innerHTML=`<div class="subject-title" style="margin-bottom:20px">📊 Progress Overview</div>`;
@@ -707,6 +837,24 @@ function showSection(section){
     mc.innerHTML='';
     mc.appendChild(content);
   }
+}
+
+// Resources filter
+function filterRes(type, btn){
+  document.querySelectorAll('.res-filter').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.res-row').forEach(row=>{
+    if(type==='all' || row.dataset.type===type){
+      row.style.display='';
+    } else {
+      row.style.display='none';
+    }
+  });
+  // Hide sections with all rows hidden
+  document.querySelectorAll('.res-section').forEach(sec=>{
+    const visible=[...sec.querySelectorAll('.res-row')].some(r=>r.style.display!=='none');
+    sec.style.display=visible?'':'none';
+  });
 }
 
 // Init
