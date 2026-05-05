@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>APPSC Group 2 — Prep Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0d0f14;
+  --bg2: #13161e;
+  --bg3: #1a1e28;
+  --card: #1e2231;
+  --border: #2a2f42;
+  --accent: #6c63ff;
+  --accent2: #00c9a7;
+  --accent3: #ff7b54;
+  --text: #e8eaf2;
+  --muted: #7a809a;
+  --done: #00c9a7;
+  --reading: #f5c842;
+  --pending: #3a3f54;
+  --radius: 12px;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;}
+/* HEADER */
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{font-family:var(--font-head);font-size:20px;font-weight:800;letter-spacing:-0.5px;}
+.logo span{color:var(--accent);}
+.header-meta{display:flex;gap:20px;align-items:center;}
+.slot-badge{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--muted);}
+.slot-badge b{color:var(--accent2);}
+/* HERO STATS */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:24px 28px;background:var(--bg2);border-bottom:1px solid var(--border);}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
+.stat-num{font-family:var(--font-head);font-size:28px;font-weight:800;line-height:1;}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px;}
+.stat-card.s-done .stat-num{color:var(--done);}
+.stat-card.s-reading .stat-num{color:var(--reading);}
+.stat-card.s-accent .stat-num{color:var(--accent);}
+/* MAIN LAYOUT */
+.main{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 130px);}
+/* SIDEBAR */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:20px 0;position:sticky;top:61px;height:calc(100vh - 61px);overflow-y:auto;}
+.sidebar-title{font-family:var(--font-head);font-size:11px;font-weight:700;letter-spacing:2px;color:var(--muted);padding:0 20px 10px;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;border-left:3px solid transparent;transition:all .2s;font-size:14px;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:var(--bg3);border-left-color:var(--accent);color:var(--text);}
+.nav-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.nav-progress{margin-left:auto;font-size:11px;color:var(--muted);}
+/* CONTENT */
+.content{padding:28px;overflow-y:auto;}
+.subject-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;}
+.subject-title{font-family:var(--font-head);font-size:26px;font-weight:800;}
+.subject-desc{font-size:13px;color:var(--muted);margin-top:4px;max-width:500px;}
+.overall-bar{background:var(--border);border-radius:99px;height:6px;width:200px;margin-top:10px;overflow:hidden;}
+.overall-fill{height:100%;border-radius:99px;background:var(--accent);transition:width .4s;}
+/* UNIT CARDS */
+.unit{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden;}
+.unit-header{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none;}
+.unit-header:hover{background:var(--bg3);}
+.unit-icon{font-size:16px;}
+.unit-name{font-family:var(--font-head);font-size:15px;font-weight:700;flex:1;}
+.unit-stats{font-size:12px;color:var(--muted);margin-right:8px;}
+.chevron{color:var(--muted);transition:transform .2s;font-size:12px;}
+.unit.open .chevron{transform:rotate(90deg);}
+.unit-body{display:none;border-top:1px solid var(--border);}
+.unit.open .unit-body{display:block;}
+.topic-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--border);transition:background .15s;}
+.topic-row:last-child{border-bottom:none;}
+.topic-row:hover{background:var(--bg3);}
+.topic-name{font-size:13px;}
+.topic-note{font-size:11px;color:var(--muted);font-style:italic;}
+.status-btn{display:flex;gap:6px;}
+.s-btn{border:none;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:var(--font-body);font-weight:500;transition:all .2s;}
+.s-btn.pending{background:#2a2f42;color:var(--muted);}
+.s-btn.reading{background:#3d3410;color:var(--reading);}
+.s-btn.done{background:#0d3028;color:var(--done);}
+.s-btn.active-pending{background:#3a3f54;color:#aab0cc;}
+.s-btn.active-reading{background:#f5c842;color:#1a1400;}
+.s-btn.active-done{background:var(--done);color:#001a14;}
+/* PYQ / MOCK SECTION */
+.placeholder-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:16px;text-align:center;}
+.placeholder-icon{font-size:36px;margin-bottom:12px;}
+.placeholder-title{font-family:var(--font-head);font-size:18px;font-weight:700;margin-bottom:6px;}
+.placeholder-desc{font-size:13px;color:var(--muted);margin-bottom:16px;}
+.placeholder-badge{display:inline-block;background:#1e1e35;border:1px dashed #4040a0;color:#8888dd;border-radius:20px;padding:6px 16px;font-size:12px;}
+/* SCHEDULE SECTION */
+.schedule-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;}
+.sched-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.sched-time{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--accent);}
+.sched-label{font-size:12px;color:var(--muted);margin-bottom:12px;}
+.sched-item{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);}
+.sched-item:last-child{border-bottom:none;}
+.sched-dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);flex-shrink:0;}
+/* PROGRESS OVERVIEW */
+.progress-list{display:grid;gap:10px;}
+.progress-row{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;}
+.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.progress-name{font-size:13px;font-weight:500;}
+.progress-pct{font-size:12px;color:var(--muted);}
+.pbar{background:var(--border);border-radius:99px;height:5px;overflow:hidden;}
+.pfill{height:100%;border-radius:99px;transition:width .5s;}
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:20px;background:var(--bg3);padding:4px;border-radius:10px;width:fit-content;}
+.tab{padding:7px 18px;border-radius:7px;font-size:13px;cursor:pointer;color:var(--muted);transition:all .2s;}
+.tab.active{background:var(--card);color:var(--text);font-weight:500;}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+@media(max-width:700px){
+  .main{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .stats-bar{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">APPSC <span>Group 2</span> Tracker</div>
+  <div class="header-meta">
+    <div class="slot-badge">⏰ <b>5:00–7:00 AM</b> Morning</div>
+    <div class="slot-badge">🌙 <b>8:00–10:00 PM</b> Night</div>
+  </div>
+</header>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat-card s-done"><div class="stat-num" id="statDone">0</div><div class="stat-label">Topics Done ✓</div></div>
+  <div class="stat-card s-reading"><div class="stat-num" id="statReading">0</div><div class="stat-label">In Progress →</div></div>
+  <div class="stat-card"><div class="stat-num" id="statPending" style="color:var(--muted)">0</div><div class="stat-label">Not Started</div></div>
+  <div class="stat-card s-accent"><div class="stat-num" id="statPct">0%</div><div class="stat-label">Overall Progress</div></div>
+</div>
+
+<div class="main">
+  <nav class="sidebar">
+    <div class="sidebar-title">Subjects</div>
+    <div id="navItems"></div>
+    <div style="height:16px;"></div>
+    <div class="sidebar-title">Tools</div>
+    <div class="nav-item" onclick="showSection('schedule')">
+      <div class="nav-icon" style="background:#1e2235;">📅</div>
+      Daily Schedule
+    </div>
+    <div class="nav-item" onclick="showSection('pyq')">
+      <div class="nav-icon" style="background:#1e2235;">📄</div>
+      PYQ Bank
+    </div>
+    <div class="nav-item" onclick="showSection('mock')">
+      <div class="nav-icon" style="background:#1e2235;">🎯</div>
+      Mock Tests
+    </div>
+    <div class="nav-item" onclick="showSection('overview')">
+      <div class="nav-icon" style="background:#1e2235;">📊</div>
+      Progress Overview
+    </div>
+  </nav>
+  <main class="content" id="mainContent"></main>
+</div>
+
+<script>
+const SUBJECTS = [
+  {
+    id:"history", name:"History", icon:"🏛️", color:"#ff7b54",
+    desc:"Ancient, Medieval & Modern India — SCERT 6–10 + NCERT 11–12 + Telugu Academy",
+    units:[
+      {name:"Ancient India", topics:[
+        "Indus Valley Civilisation — sites, features, decline",
+        "Vedic Period — Early & Later Vedic, society",
+        "Buddhism & Jainism — founders, teachings, councils",
+        "Mauryan Empire — Chandragupta, Ashoka, administration",
+        "Post-Mauryan Kingdoms — Kushanas, Satavahanas",
+        "Gupta Empire — golden age, art & science",
+        "Sangam Age — Tamil kingdoms, literature",
+        "South Indian Kingdoms — Pallavas, Chalukyas, Rashtrakutas",
+        "Temple Architecture — styles (Nagara, Dravida, Vesara)"
+      ]},
+      {name:"Medieval India", topics:[
+        "Delhi Sultanate — all 5 dynasties, important rulers",
+        "Vijayanagara Empire — Krishnadevaraya, administration",
+        "Bahmani Kingdom & Successor States",
+        "Mughal Empire — Babur to Aurangzeb",
+        "Bhakti & Sufi Movements — key saints",
+        "Maratha Empire — Shivaji, Peshwas",
+        "Art & Architecture of Medieval Period"
+      ]},
+      {name:"Modern India", topics:[
+        "European Advent — Portuguese, Dutch, French, British",
+        "British Expansion — Carnatic Wars, Plassey, Buxar",
+        "Economic Impact of British Rule — drain of wealth",
+        "Revolts before 1857 — Sanyasi, Vellore, Polygar",
+        "1857 Revolt — causes, centres, leaders, significance",
+        "Social & Religious Reform Movements — Raja Ram Mohan Roy, Dayananda etc.",
+        "Indian National Congress — formation, moderate & extremist phases",
+        "Partition of Bengal & Swadeshi Movement",
+        "Gandhian Era — Non-cooperation, Civil Disobedience, Quit India",
+        "Revolutionary Nationalism — Bhagat Singh, Subhas Chandra Bose",
+        "Constitutional Acts — 1909, 1919, 1935",
+        "Partition & Independence 1947"
+      ]},
+      {name:"AP History", topics:[
+        "Andhra Region in Ancient Period",
+        "Vijayanagara & Andhra",
+        "Freedom Movement in Andhra — Alluri Sitarama Raju",
+        "Formation of Andhra State 1953",
+        "Andhra Pradesh Reorganisation Act 2014"
+      ]}
+    ]
+  },
+  {
+    id:"polity", name:"Polity & Governance", icon:"⚖️", color:"#6c63ff",
+    desc:"Indian Constitution, Governance, Panchayati Raj — NCERT 11–12 + M.Laxmikanth",
+    units:[
+      {name:"Constitutional Framework", topics:[
+        "Making of the Constitution — Constituent Assembly",
+        "Preamble — key words, amendments",
+        "Salient Features of the Constitution",
+        "Fundamental Rights — Articles 12–35",
+        "DPSP — Articles 36–51, classification",
+        "Fundamental Duties — Article 51A",
+        "Citizenship — acquisition, loss, overseas"
+      ]},
+      {name:"Union Government", topics:[
+        "President — election, powers, emergency provisions",
+        "Vice President, Council of Ministers, Prime Minister",
+        "Parliament — Lok Sabha, Rajya Sabha, sessions, bills",
+        "Supreme Court — jurisdiction, judicial review",
+        "CAG, Attorney General of India",
+        "UPSC & Election Commission"
+      ]},
+      {name:"State Government", topics:[
+        "Governor — role, discretionary powers",
+        "State Legislature — AP Legislative Assembly",
+        "State Council of Ministers, Chief Minister",
+        "High Courts — jurisdiction",
+        "State Public Service Commissions"
+      ]},
+      {name:"Local Governance", topics:[
+        "73rd Amendment — Panchayati Raj",
+        "74th Amendment — Urban Local Bodies",
+        "AP Panchayati Raj Act",
+        "Gram Sabhas, Mandal Parishad, ZPTC"
+      ]},
+      {name:"Constitutional Amendments & Other", topics:[
+        "Important Amendments — 42nd, 44th, 52nd, 61st, 73rd, 74th, 86th, 101st",
+        "Emergency Provisions — Articles 352, 356, 360",
+        "Inter-State Relations, Finance Commission",
+        "Human Rights Commission, RTI Act",
+        "SC/ST Protection Acts"
+      ]}
+    ]
+  },
+  {
+    id:"economy", name:"Economy", icon:"📈", color:"#00c9a7",
+    desc:"Indian & AP Economy — NCERT 11–12 Economics + Telugu Academy",
+    units:[
+      {name:"Basic Economic Concepts", topics:[
+        "Micro vs Macro economics basics",
+        "National Income — GDP, GNP, NNP, NDP",
+        "Inflation — types, causes, WPI, CPI",
+        "Poverty & Unemployment — types, measures",
+        "Human Development Index — India's rank"
+      ]},
+      {name:"Indian Economy", topics:[
+        "Five Year Plans — overview, NITI Aayog",
+        "Agriculture — green revolution, types of farming",
+        "Industry — LPG reforms 1991, disinvestment",
+        "Banking — RBI functions, types of banks, monetary policy",
+        "Budget — Union Budget concepts, fiscal deficit, revenue vs capital",
+        "Taxation — direct & indirect taxes, GST",
+        "Foreign Trade — BoP, BoT, SEZ, FDI, FII"
+      ]},
+      {name:"AP Economy", topics:[
+        "AP Economy overview — agriculture, industry, services",
+        "AP State Budget highlights",
+        "Key AP government schemes — Jagananna schemes",
+        "AP Vision 2029 — key targets",
+        "Important AP districts & their industries",
+        "Amaravati & AP capital region"
+      ]}
+    ]
+  },
+  {
+    id:"geography", name:"Geography", icon:"🌏", color:"#38bdf8",
+    desc:"Physical, Indian & AP Geography — SCERT 6–10 + NCERT 11–12",
+    units:[
+      {name:"Physical Geography", topics:[
+        "Universe, Solar System, Earth — layers, movements",
+        "Landforms — mountains, plateaus, plains, valleys",
+        "Rocks & Minerals — types, economic importance",
+        "Climate — factors, seasons, monsoon mechanism",
+        "Soils — types in India, erosion",
+        "Natural Vegetation — biomes, forests of India",
+        "Oceans — currents, tides, coral reefs"
+      ]},
+      {name:"Indian Geography", topics:[
+        "Physical divisions of India",
+        "Himalayan System — ranges, passes, rivers",
+        "Indo-Gangetic Plain",
+        "Peninsular Plateau — Deccan, Eastern & Western Ghats",
+        "Indian Rivers — Himalayan & Peninsular systems",
+        "Climate of India — monsoon, seasons",
+        "Natural Resources — forests, minerals, coal, petroleum",
+        "Agriculture — major crops & regions",
+        "Industries — major industrial regions",
+        "Transport — railways, roadways, ports, airways",
+        "Census 2011 — key data (population, density, literacy)"
+      ]},
+      {name:"AP Geography", topics:[
+        "Location, area, boundaries of AP",
+        "Districts of AP — 26 districts",
+        "Rivers of AP — Krishna, Godavari, Tungabhadra",
+        "Soils of AP — types & distribution",
+        "Climate & Rainfall of AP",
+        "Forests & Wildlife — Nallamala, Papikondalu",
+        "Minerals of AP — bauxite, limestone, barytes",
+        "AP Agriculture — paddy, sugarcane, tobacco",
+        "Major ports & industries in AP"
+      ]}
+    ]
+  },
+  {
+    id:"science", name:"General Science", icon:"🔬", color:"#e879f9",
+    desc:"Physics, Chemistry, Biology basics — SCERT 6–10 + NCERT 8–10",
+    units:[
+      {name:"Physics", topics:[
+        "Motion, Force, Laws of Motion — Newton's laws",
+        "Work, Energy, Power",
+        "Sound & Light — properties, reflection, refraction",
+        "Electricity & Magnetism — basics",
+        "Heat & Thermodynamics",
+        "Modern Physics — radioactivity, nuclear energy basics"
+      ]},
+      {name:"Chemistry", topics:[
+        "Matter & Its States",
+        "Atoms, Molecules, Elements, Compounds",
+        "Periodic Table — key elements, groups",
+        "Chemical Reactions & Equations",
+        "Acids, Bases, Salts — pH, everyday applications",
+        "Metals & Non-metals",
+        "Carbon Compounds — organic chemistry basics",
+        "Environmental Chemistry — pollution, acid rain"
+      ]},
+      {name:"Biology", topics:[
+        "Cell — structure, organelles, division",
+        "Plant Kingdom — classification, photosynthesis",
+        "Animal Kingdom — classification",
+        "Human Body Systems — digestive, respiratory, circulatory",
+        "Nervous System & Sense Organs",
+        "Reproduction — human reproduction, plant reproduction",
+        "Genetics — DNA, heredity, Mendel's laws",
+        "Diseases — bacterial, viral, vector-borne, deficiency",
+        "Ecology & Environment — food chain, biodiversity",
+        "Biotechnology basics — GM crops, vaccines"
+      ]},
+      {name:"Science & Technology", topics:[
+        "Space Technology — ISRO missions (Chandrayaan, Mangalyaan)",
+        "Defence Technology — DRDO, missiles",
+        "Nuclear Technology — reactors in India",
+        "IT & Computers — basics, internet, AI overview",
+        "Medical advancements"
+      ]}
+    ]
+  },
+  {
+    id:"mentalability", name:"Mental Ability", icon:"🧠", color:"#f59e0b",
+    desc:"Reasoning, Arithmetic, Data Interpretation — Practice daily 30 min",
+    units:[
+      {name:"Arithmetic", topics:[
+        "Number System — HCF, LCM, divisibility",
+        "Percentages & Ratios",
+        "Profit & Loss",
+        "Simple & Compound Interest",
+        "Time & Work, Pipes & Cisterns",
+        "Time, Speed & Distance",
+        "Average, Mixtures & Alligation"
+      ]},
+      {name:"Reasoning — Verbal", topics:[
+        "Series — number, letter, mixed",
+        "Analogies",
+        "Coding & Decoding",
+        "Blood Relations",
+        "Directions & Distances",
+        "Syllogisms",
+        "Ranking & Order"
+      ]},
+      {name:"Reasoning — Non-Verbal", topics:[
+        "Pattern Completion",
+        "Mirror & Water Images",
+        "Paper Folding & Cutting",
+        "Figure Series",
+        "Odd One Out"
+      ]},
+      {name:"Data Interpretation", topics:[
+        "Bar Graphs",
+        "Line Graphs",
+        "Pie Charts",
+        "Tables",
+        "Mixed DI"
+      ]}
+    ]
+  },
+  {
+    id:"currentaffairs", name:"Current Affairs", icon:"📰", color:"#34d399",
+    desc:"National, International & AP Current Events — Daily newspaper + Monthly magazine",
+    units:[
+      {name:"National Affairs", topics:[
+        "Government schemes & policies 2024–25",
+        "Union Budget 2025–26 key highlights",
+        "Important summits & conferences in India",
+        "Awards & Honours — Bharat Ratna, Padma, Nobel",
+        "Sports — national tournaments, Indian players achievements",
+        "Important persons in news"
+      ]},
+      {name:"International Affairs", topics:[
+        "International organisations — UN, WHO, WTO roles",
+        "Important bilateral relations — India & neighbours",
+        "Global summits — G20, SCO, BRICS",
+        "Geo-political events in news"
+      ]},
+      {name:"AP Current Affairs", topics:[
+        "AP government schemes — Jagananna Amma Vodi, YSR schemes",
+        "AP Budget 2025–26 highlights",
+        "AP infrastructure projects",
+        "AP achievements & rankings",
+        "Important AP appointments"
+      ]},
+      {name:"Science & Tech in News", topics:[
+        "ISRO missions 2024–25",
+        "Important discoveries & inventions",
+        "Digital India, AI policy",
+        "Environment — COP meetings, green energy in India"
+      ]}
+    ]
+  },
+  {
+    id:"aptitude", name:"AP-Specific Topics", icon:"🏗️", color:"#fb923c",
+    desc:"Andhra Pradesh-specific history, schemes, geography & governance",
+    units:[
+      {name:"AP Schemes (Jagan Era)", topics:[
+        "Jagananna Amma Vodi",
+        "YSR Rythu Bharosa",
+        "YSR Aasara — self-help groups",
+        "Jagananna Vidya Deevena",
+        "YSR Cheyutha",
+        "Jagananna Gorumudda — midday meal",
+        "Nadu-Nedu — school development",
+        "Jagananna Housing Scheme",
+        "YSR Pension Kanuka",
+        "Jagananna Thodu — interest-free loans"
+      ]},
+      {name:"AP Administration", topics:[
+        "AP administrative divisions — districts, mandals, villages",
+        "Village Secretariat System",
+        "Rhythm of AP governance — ward sachivalayam",
+        "AP Police system",
+        "AP High Court — jurisdiction"
+      ]},
+      {name:"AP Culture & Heritage", topics:[
+        "Folk arts — Kuchipudi, Burrakatha, Harikatha",
+        "AP festivals — Ugadi, Sankranti, Bonalu",
+        "Heritage sites in AP — Amaravati, Nagarjunakonda",
+        "Languages of AP — Telugu dialects",
+        "AP cuisine and traditional crafts"
+      ]}
+    ]
+  }
+];
+
+const COLORS = ["#ff7b54","#6c63ff","#00c9a7","#38bdf8","#e879f9","#f59e0b","#34d399","#fb923c"];
+
+// State management (localStorage)
+function getState(){
+  try{return JSON.parse(localStorage.getItem('appsc_state'))||{};}catch(e){return{};}
+}
+function saveState(s){localStorage.setItem('appsc_state',JSON.stringify(s));}
+function getTopicStatus(subjectId, unitIdx, topicIdx){
+  const s=getState();
+  return (s[subjectId]?.[unitIdx]?.[topicIdx])||'pending';
+}
+function setTopicStatus(subjectId, unitIdx, topicIdx, status){
+  const s=getState();
+  if(!s[subjectId])s[subjectId]={};
+  if(!s[subjectId][unitIdx])s[subjectId][unitIdx]={};
+  s[subjectId][unitIdx][topicIdx]=status;
+  saveState(s);
+  updateStats();
+  updateNavProgress();
+}
+
+// Compute totals
+function getSubjectProgress(subjectId){
+  const subj=SUBJECTS.find(s=>s.id===subjectId);
+  if(!subj)return{done:0,reading:0,total:0};
+  let done=0,reading=0,total=0;
+  subj.units.forEach((u,ui)=>u.topics.forEach((t,ti)=>{
+    total++;
+    const st=getTopicStatus(subjectId,ui,ti);
+    if(st==='done')done++;
+    else if(st==='reading')reading++;
+  }));
+  return{done,reading,total};
+}
+function getAllStats(){
+  let done=0,reading=0,pending=0,total=0;
+  SUBJECTS.forEach(s=>{
+    const p=getSubjectProgress(s.id);
+    done+=p.done;reading+=p.reading;
+    pending+=(p.total-p.done-p.reading);total+=p.total;
+  });
+  return{done,reading,pending,total};
+}
+function updateStats(){
+  const st=getAllStats();
+  document.getElementById('statDone').textContent=st.done;
+  document.getElementById('statReading').textContent=st.reading;
+  document.getElementById('statPending').textContent=st.pending;
+  document.getElementById('statPct').textContent=st.total?Math.round(st.done/st.total*100)+'%':'0%';
+}
+function updateNavProgress(){
+  SUBJECTS.forEach(s=>{
+    const el=document.getElementById('nav-prog-'+s.id);
+    if(!el)return;
+    const p=getSubjectProgress(s.id);
+    el.textContent=p.total?Math.round(p.done/p.total*100)+'%':'0%';
+  });
+}
+
+// Build nav
+function buildNav(){
+  const nav=document.getElementById('navItems');
+  nav.innerHTML='';
+  SUBJECTS.forEach((s,i)=>{
+    const p=getSubjectProgress(s.id);
+    const div=document.createElement('div');
+    div.className='nav-item';
+    div.id='nav-'+s.id;
+    div.onclick=()=>showSubject(s.id);
+    div.innerHTML=`<div class="nav-icon" style="background:${s.color}22;">${s.icon}</div>
+      <span style="font-size:13px">${s.name}</span>
+      <span class="nav-progress" id="nav-prog-${s.id}">${p.total?Math.round(p.done/p.total*100)+'%':'0%'}</span>`;
+    nav.appendChild(div);
+  });
+}
+
+// Show subject
+function showSubject(subjectId){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navEl=document.getElementById('nav-'+subjectId);
+  if(navEl)navEl.classList.add('active');
+  const subj=SUBJECTS.find(s=>s.id===subjectId);
+  if(!subj)return;
+  const p=getSubjectProgress(subjectId);
+  const pct=p.total?Math.round(p.done/p.total*100):0;
+  let html=`<div class="subject-header">
+    <div>
+      <div class="subject-title">${subj.icon} ${subj.name}</div>
+      <div class="subject-desc">${subj.desc}</div>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:10px;">
+        <div class="overall-bar"><div class="overall-fill" style="width:${pct}%;background:${subj.color}"></div></div>
+        <span style="font-size:13px;color:var(--muted)">${pct}% complete · ${p.done}/${p.total} topics</span>
+      </div>
+    </div>
+  </div>`;
+  subj.units.forEach((unit,ui)=>{
+    const done=unit.topics.filter((_,ti)=>getTopicStatus(subjectId,ui,ti)==='done').length;
+    const reading=unit.topics.filter((_,ti)=>getTopicStatus(subjectId,ui,ti)==='reading').length;
+    html+=`<div class="unit" id="unit-${subjectId}-${ui}">
+      <div class="unit-header" onclick="toggleUnit('unit-${subjectId}-${ui}')">
+        <span class="chevron">▶</span>
+        <span class="unit-name">${unit.name}</span>
+        <span class="unit-stats">${done}✓ ${reading>0?reading+'→':''} / ${unit.topics.length}</span>
+      </div>
+      <div class="unit-body">`;
+    unit.topics.forEach((topic,ti)=>{
+      const st=getTopicStatus(subjectId,ui,ti);
+      html+=`<div class="topic-row" id="tr-${subjectId}-${ui}-${ti}">
+        <span class="topic-name">${topic}</span>
+        <div class="status-btn">
+          <button class="s-btn ${st==='pending'?'active-pending':'pending'}" onclick="setStatus('${subjectId}',${ui},${ti},'pending')">Not Started</button>
+          <button class="s-btn ${st==='reading'?'active-reading':'reading'}" onclick="setStatus('${subjectId}',${ui},${ti},'reading')">In Progress</button>
+          <button class="s-btn ${st==='done'?'active-done':'done'}" onclick="setStatus('${subjectId}',${ui},${ti},'done')">Done ✓</button>
+        </div>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  document.getElementById('mainContent').innerHTML=html;
+}
+
+function setStatus(subjectId,ui,ti,status){
+  setTopicStatus(subjectId,ui,ti,status);
+  // Re-render just that row
+  const subj=SUBJECTS.find(s=>s.id===subjectId);
+  const st=status;
+  const row=document.getElementById(`tr-${subjectId}-${ui}-${ti}`);
+  if(row){
+    const btns=row.querySelectorAll('.s-btn');
+    btns[0].className=`s-btn ${st==='pending'?'active-pending':'pending'}`;
+    btns[1].className=`s-btn ${st==='reading'?'active-reading':'reading'}`;
+    btns[2].className=`s-btn ${st==='done'?'active-done':'done'}`;
+  }
+  // Update unit stats header
+  const unit=subj.units[ui];
+  const done=unit.topics.filter((_,t)=>getTopicStatus(subjectId,ui,t)==='done').length;
+  const reading=unit.topics.filter((_,t)=>getTopicStatus(subjectId,ui,t)==='reading').length;
+  const uHeader=document.querySelector(`#unit-${subjectId}-${ui} .unit-stats`);
+  if(uHeader)uHeader.textContent=`${done}✓ ${reading>0?reading+'→':''} / ${unit.topics.length}`;
+}
+
+function toggleUnit(id){
+  document.getElementById(id).classList.toggle('open');
+}
+
+// Sections
+function showSection(section){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const mc=document.getElementById('mainContent');
+  if(section==='schedule'){
+    mc.innerHTML=`
+    <div class="subject-title" style="margin-bottom:20px">📅 Your Daily Study Schedule</div>
+    <div class="schedule-grid">
+      <div class="sched-card">
+        <div class="sched-time">5:00 – 7:00 AM</div>
+        <div class="sched-label">Morning Session · 2 hours</div>
+        <div class="sched-item"><span class="sched-dot"></span>5:00–5:10 — Revise previous night's notes (10 min)</div>
+        <div class="sched-item"><span class="sched-dot"></span>5:10–6:10 — Main subject deep study (60 min)</div>
+        <div class="sched-item"><span class="sched-dot"></span>6:10–6:40 — Mental Ability practice set (30 min)</div>
+        <div class="sched-item"><span class="sched-dot"></span>6:40–7:00 — Write short notes / keywords (20 min)</div>
+      </div>
+      <div class="sched-card">
+        <div class="sched-time">8:00 – 10:00 PM</div>
+        <div class="sched-label">Night Session · 2 hours</div>
+        <div class="sched-item"><span class="sched-dot" style="background:var(--accent)"></span>8:00–8:30 — Current Affairs: newspaper / app (30 min)</div>
+        <div class="sched-item"><span class="sched-dot" style="background:var(--accent)"></span>8:30–9:30 — Second subject / AP-specific topics (60 min)</div>
+        <div class="sched-item"><span class="sched-dot" style="background:var(--accent)"></span>9:30–9:50 — Revision of today's morning topic (20 min)</div>
+        <div class="sched-item"><span class="sched-dot" style="background:var(--accent)"></span>9:50–10:00 — Plan tomorrow's topics (10 min)</div>
+      </div>
+    </div>
+    <div class="sched-card" style="margin-bottom:16px">
+      <div style="font-family:var(--font-head);font-size:15px;font-weight:700;margin-bottom:12px">📆 Weekly Subject Rotation</div>
+      <div class="sched-item"><span class="sched-dot" style="background:#ff7b54"></span><b style="width:80px;display:inline-block">Monday</b> History (Morning) + Economy (Night)</div>
+      <div class="sched-item"><span class="sched-dot" style="background:#6c63ff"></span><b style="width:80px;display:inline-block">Tuesday</b> Polity (Morning) + Current Affairs (Night)</div>
+      <div class="sched-item"><span class="sched-dot" style="background:#38bdf8"></span><b style="width:80px;display:inline-block">Wednesday</b> Geography (Morning) + AP Topics (Night)</div>
+      <div class="sched-item"><span class="sched-dot" style="background:#e879f9"></span><b style="width:80px;display:inline-block">Thursday</b> General Science (Morning) + Economy (Night)</div>
+      <div class="sched-item"><span class="sched-dot" style="background:#f59e0b"></span><b style="width:80px;display:inline-block">Friday</b> Mental Ability (Morning) + History (Night)</div>
+      <div class="sched-item"><span class="sched-dot" style="background:#34d399"></span><b style="width:80px;display:inline-block">Saturday</b> Weak topics revision (Morning) + Mock Test (Night)</div>
+      <div class="sched-item"><span class="sched-dot" style="background:#fb923c"></span><b style="width:80px;display:inline-block">Sunday</b> Full revision + Current Affairs recap</div>
+    </div>`;
+  } else if(section==='pyq'){
+    mc.innerHTML=`
+    <div class="subject-title" style="margin-bottom:20px">📄 Previous Year Questions (PYQ)</div>
+    <div class="placeholder-section">
+      <div class="placeholder-icon">📚</div>
+      <div class="placeholder-title">PYQ Bank — Coming Soon</div>
+      <div class="placeholder-desc">You'll add subject-wise & topic-wise previous year questions here after completing initial preparation. PYQs from 2011, 2013, 2018, 2023 notifications will be organised here.</div>
+      <div class="placeholder-badge">🔒 Placeholder — Add after Phase 2 prep</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px">
+      ${SUBJECTS.map(s=>`<div style="background:var(--card);border:1px dashed var(--border);border-radius:var(--radius);padding:16px;text-align:center;opacity:0.6">
+        <div style="font-size:22px">${s.icon}</div>
+        <div style="font-size:12px;margin-top:6px;color:var(--muted)">${s.name}</div>
+        <div style="font-size:11px;color:var(--border);margin-top:4px">0 questions added</div>
+      </div>`).join('')}
+    </div>`;
+  } else if(section==='mock'){
+    mc.innerHTML=`
+    <div class="subject-title" style="margin-bottom:20px">🎯 Mock Tests</div>
+    <div class="placeholder-section">
+      <div class="placeholder-icon">🧪</div>
+      <div class="placeholder-title">Mock Test Center — Coming Soon</div>
+      <div class="placeholder-desc">Full-length mock tests (150 questions, 150 minutes) with negative marking simulation will be available here. Activate this section during Phase 3 of your preparation (August 2026).</div>
+      <div class="placeholder-badge">🔒 Placeholder — Activate in Phase 3 (August 2026)</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px">
+      ${['Prelims Full Mock','Subject-wise Mini Mock','Previous Paper Simulation'].map((t,i)=>`
+      <div style="background:var(--card);border:1px dashed var(--border);border-radius:var(--radius);padding:20px;opacity:0.5">
+        <div style="font-family:var(--font-head);font-size:15px;font-weight:700;margin-bottom:6px">${t}</div>
+        <div style="font-size:12px;color:var(--muted)">${['150 Q · 150 min','30 Q · 30 min','150 Q · past paper'][i]}</div>
+        <div style="margin-top:10px;background:var(--border);border-radius:6px;padding:6px 12px;font-size:11px;color:var(--muted);text-align:center">Not yet unlocked</div>
+      </div>`).join('')}
+    </div>`;
+  } else if(section==='overview'){
+    const content=document.createElement('div');
+    content.innerHTML=`<div class="subject-title" style="margin-bottom:20px">📊 Progress Overview</div>`;
+    const grid=document.createElement('div');
+    grid.className='progress-list';
+    SUBJECTS.forEach(s=>{
+      const p=getSubjectProgress(s.id);
+      const pct=p.total?Math.round(p.done/p.total*100):0;
+      const row=document.createElement('div');
+      row.className='progress-row';
+      row.style.cursor='pointer';
+      row.onclick=()=>showSubject(s.id);
+      row.innerHTML=`<div class="progress-top">
+        <span class="progress-name">${s.icon} ${s.name}</span>
+        <span class="progress-pct">${p.done}/${p.total} topics · ${pct}%</span>
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${pct}%;background:${s.color}"></div></div>`;
+      grid.appendChild(row);
+    });
+    content.appendChild(grid);
+    mc.innerHTML='';
+    mc.appendChild(content);
+  }
+}
+
+// Init
+buildNav();
+updateStats();
+showSubject('history');
+// Open first unit by default
+setTimeout(()=>{
+  const first=document.getElementById('unit-history-0');
+  if(first)first.classList.add('open');
+},100);
+</script>
+</body>
+</html>
